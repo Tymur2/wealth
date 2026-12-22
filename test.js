@@ -1,0 +1,12 @@
+const {day,totals,warning}=require('./calc');const a=require('assert');
+const s={pct:10,cats:[{id:'must',necessary:true}]},o=(type,g,cat)=>({type,amount:g*100,cat,date:'d'});
+const run=l=>day(l,'d',s);
+let d=run([o('income',300),o('income',200),o('expense',40,'transport'),o('expense',100,'food')]);
+a.deepEqual([d.inc,d.min,d.rec,d.max],[50000,5000,36000,41000]);a.equal(warning(d),'');
+a.match(warning(run([o('income',100),o('expense',80,'food')])),/наближаються/);
+a.match(warning(run([o('income',100),o('expense',95,'food')])),/більше, ніж/);
+d=run([o('income',30),o('expense',40,'transport')]);a.deepEqual([d.rec,d.max],[0,0]);a.match(warning(d),/Необхідні/);
+a.equal(warning(run([o('expense',20,'transport')])),'');
+let t=totals([o('income',500),o('expense',100),o('save',300),o('withdraw',50)]);
+a.deepEqual([t.sav,t.avail,t.avail+t.sav],[25000,15000,40000]);
+console.log('OK');
