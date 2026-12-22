@@ -8,7 +8,7 @@ const cat=id=>({food:'Їжа',transport:'Транспорт'})[id]||S.set.cats.f
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('wealth',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 function persist(){const tx=db.transaction('s','readwrite');tx.objectStore('s').put(S,'state');tx.onerror=tx.onabort=()=>alert('Не вдалося зберегти! Зроби експорт копії.');draw()}
 const card=(l,v,c='')=>`<div class="card"><small>${l}</small><b class="${c}">${v}</b></div>`;
-const list=a=>a.length?'<div class="card">'+[...a].sort((x,y)=>y.date.localeCompare(x.date)).map(o=>`<div class="row" data-a="edit" data-v="${o.id}"><span>${o.type==='income'?esc(o.src):o.type==='expense'?esc(cat(o.cat)):T[o.type]}<br><small>${o.date}${o.trips?', поїздок: '+o.trips:''}${o.note?', '+esc(o.note):''}</small></span><b class="${o.type==='expense'?'r':'g'}">${o.type==='expense'?'−':o.type==='withdraw'?'↩ ':'+'}${f(o.amount)}</b></div>`).join('')+'</div>':'<div class="card"><small>Операцій ще немає. Почни з кнопки «Додати дохід».</small></div>';
+const list=a=>a.length?'<div class="card">'+[...a].sort((x,y)=>y.date.localeCompare(x.date)).map(o=>`<div class="row" data-a="edit" data-v="${o.id}"><span>${o.type==='income'?esc(o.src):o.type==='expense'?esc(cat(o.cat)):T[o.type]}<br><small style="text-decoration:underline">Змінити або видалити</small><br><small>${o.date}${o.trips?', поїздок: '+o.trips:''}${o.note?', '+esc(o.note):''}</small></span><b class="${o.type==='expense'?'r':'g'}">${o.type==='expense'?'−':o.type==='withdraw'?'↩ ':'+'}${f(o.amount)}</b></div>`).join('')+'</div>':'<div class="card"><small>Операцій ще немає. Почни з кнопки «Додати дохід».</small></div>';
 const period=from=>S.ops.filter(o=>o.type==='save'&&o.date>=from&&o.date<=today()).reduce((s,o)=>s+o.amount,0);
 
 function home(){
@@ -20,7 +20,7 @@ function home(){
  ${todo?`<button class="go" data-a="rec" data-v="${todo}">Відкласти ${f(todo)}</button>`:''}</div>
  ${w?`<div class="card warn">${w}</div>`:''}${t.avail<0?'<div class="card warn">Доступний баланс від’ємний. Перевір операції або вилучи гроші з накопичень.</div>':''}
  <div class="grid"><button class="pri" data-a="add" data-v="income">Додати дохід</button><button class="pri" data-a="add" data-v="expense">Додати витрату</button><button data-a="add" data-v="save">Відкласти</button><button data-a="add" data-v="withdraw">Вилучити</button></div>
- <h2>Відкладено</h2><div class="card">${[['Сьогодні',d.saved],['Цього тижня',period(iso(mon))],['Цього місяця',period(today().slice(0,8)+'01')],['Накопичення зараз',t.sav]].map(x=>`<div class="row">${x[0]}<b>${f(x[1])}</b></div>`).join('')}</div>`;
+ <h2>Операції сьогодні</h2>${list(d.ops)}<h2>Відкладено</h2><div class="card">${[['Сьогодні',d.saved],['Цього тижня',period(iso(mon))],['Цього місяця',period(today().slice(0,8)+'01')],['Накопичення зараз',t.sav]].map(x=>`<div class="row">${x[0]}<b>${f(x[1])}</b></div>`).join('')}</div>`;
 }
 function calendar(){
  const [y,m]=month.split('-').map(Number),n=new Date(y,m,0).getDate(),k=v=>v?(v>=1e6?(v/1e5).toFixed(1)+'к':Math.round(v/100)):'';
